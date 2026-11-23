@@ -1,0 +1,94 @@
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+
+ARREL = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture
+def aplicacio(tmp_path):
+    directori_src = tmp_path / "src"
+    directori_src.mkdir()
+    shutil.copy2(ARREL / "src" / "models.py", directori_src / "models.py")
+    shutil.copy2(ARREL / "src" / "tasks_app.py", directori_src / "tasks_app.py")
+    return tmp_path
+
+
+def executar(aplicacio, *arguments):
+    return subprocess.run(
+        [sys.executable, "src/tasks_app.py", *arguments],
+        cwd=aplicacio,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+
+
+def test_gs01_creacio_correcta(aplicacio):
+    resultat = executar(aplicacio, "add", "--title", "Pràctica 1", "--subject", "RS")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    assert resultat.stdout == "Tasca [ID: 1] creada amb èxit\n"
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert fitxer.exists()
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+        }
+    ]
+
+
+def test_gs02_llistat_buit(aplicacio):
+    resultat = executar(aplicacio, "list")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    assert resultat.stdout == "Registre de tasques buit.\n"
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == []
+
+
+def test_gs03_llistat_amb_registres(aplicacio):
+    directori_dades = aplicacio / "data"
+    directori_dades.mkdir()
+    (directori_dades / "tasks.json").write_text(
+        json.dumps(
+            [
+                {
+                    "id": 1,
+                    "títol": "Pràctica 1",
+                    "assignatura": "RS",
+                    "estat": "pendent",
+                },
+                {
+                    "id": 2,
+                    "títol": "Examen parcial",
+                    "assignatura": "SO",
+                    "estat": "pendent",
+                },
+            ],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    resultat = executar(aplicacio, "list")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    assert resultat.stdout == (
+        "[1] Pràctica 1 (RS) - estat: pendent\n"
+        "[2] Examen parcial (SO) - estat: pendent\n"
+    )
