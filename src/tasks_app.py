@@ -64,6 +64,59 @@ def afegir_tasca(titol, assignatura, ruta, data_limit=None):
     print(f"Tasca [ID: {tasca.id}] creada amb èxit")
 
 
+def validar_estat(estat):
+    if estat not in (Task.ESTAT_PENDENT, Task.ESTAT_COMPLETADA):
+        raise ValueError("Error: L'estat ha de ser 'pendent' o 'completada'.")
+    return estat
+
+
+def editar_tasca(id_tasca, ruta, titol=None, assignatura=None, estat=None,
+                 data_limit=None):
+    tasques = carregar_tasques(ruta)
+    index = next(
+        (i for i, dades in enumerate(tasques)
+         if int(dades.get("id", 0)) == int(id_tasca)),
+        None,
+    )
+    if index is None:
+        raise ValueError(f"Error: No existeix cap tasca amb l'ID {id_tasca}.")
+    if estat is not None:
+        validar_estat(estat)
+    if data_limit is not None:
+        validar_data_limit(data_limit)
+
+    tasca = Task.from_dict(tasques[index])
+    if titol is not None:
+        tasca.titol = titol
+    if assignatura is not None:
+        tasca.assignatura = assignatura
+    if estat is not None:
+        tasca.estat = estat
+    if data_limit is not None:
+        tasca.data_limit = data_limit
+
+    tasques[index] = tasca.to_dict()
+    desar_tasques(ruta, tasques)
+    print(f"Tasca [ID: {tasca.id}] modificada amb èxit")
+
+
+def completar_tasca(id_tasca, ruta):
+    tasques = carregar_tasques(ruta)
+    index = next(
+        (i for i, dades in enumerate(tasques)
+         if int(dades.get("id", 0)) == int(id_tasca)),
+        None,
+    )
+    if index is None:
+        raise ValueError(f"Error: No existeix cap tasca amb l'ID {id_tasca}.")
+
+    tasca = Task.from_dict(tasques[index])
+    tasca.estat = Task.ESTAT_COMPLETADA
+    tasques[index] = tasca.to_dict()
+    desar_tasques(ruta, tasques)
+    print(f"Tasca [ID: {tasca.id}] completada amb èxit")
+
+
 def llistar_tasques(ruta):
     tasques = carregar_tasques(ruta)
     if not tasques:
@@ -82,6 +135,18 @@ def construir_parser():
     parser_add.add_argument("--subject", required=True, help="Assignatura de la tasca.")
     parser_add.add_argument("--due", help="Data límit de la tasca (YYYY-MM-DD).")
 
+    parser_edit = subparsers.add_parser("edit", help="Modifica una tasca existent.")
+    parser_edit.add_argument("--id", type=int, required=True, help="ID de la tasca.")
+    parser_edit.add_argument("--title", help="Nou títol de la tasca.")
+    parser_edit.add_argument("--subject", help="Nova assignatura de la tasca.")
+    parser_edit.add_argument("--status", help="Nou estat (pendent o completada).")
+    parser_edit.add_argument("--due", help="Nova data límit (YYYY-MM-DD).")
+
+    parser_complete = subparsers.add_parser(
+        "complete", help="Marca una tasca com a completada."
+    )
+    parser_complete.add_argument("--id", type=int, required=True, help="ID de la tasca.")
+
     subparsers.add_parser("list", help="Mostra totes les tasques.")
     return parser
 
@@ -92,6 +157,17 @@ def main(argv=None):
     try:
         if arguments.comanda == "add":
             afegir_tasca(arguments.title, arguments.subject, ruta, getattr(arguments, "due", None))
+        elif arguments.comanda == "edit":
+            editar_tasca(
+                arguments.id,
+                ruta,
+                titol=arguments.title,
+                assignatura=arguments.subject,
+                estat=arguments.status,
+                data_limit=arguments.due,
+            )
+        elif arguments.comanda == "complete":
+            completar_tasca(arguments.id, ruta)
         elif arguments.comanda == "list":
             llistar_tasques(ruta)
     except ValueError as error:
