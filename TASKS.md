@@ -20,7 +20,7 @@ Objectiu: Tenir una versió CLI funcional per afegir i consultar tasques en JSON
 Objectiu: Gestionar dates límit, modificar i completar tasques i identificar les caducades i urgents.
 
 ### Tasques d'Execució
-- [ ] Tasca 2.1: Ampliar el model Task i la serialització JSON amb la data límit opcional. (RF-11, GS-10)
+- [x] Tasca 2.1: Ampliar el model Task i la serialització JSON amb la data límit opcional. (RF-11, GS-10)
 - [ ] Tasca 2.2: Afegir i validar el paràmetre `--due` al comandament `add`. (RF-05, RF-10, GS-04, GS-09)
 - [ ] Tasca 2.3: Implementar `edit --id` amb validació dels atributs i persistència dels canvis. (RF-06, RF-10, RF-11, GS-05, GS-09)
 - [ ] Tasca 2.4: Implementar `complete --id` amb validació de l'identificador i persistència. (RF-07, RF-10, RF-11, GS-06, GS-09)
