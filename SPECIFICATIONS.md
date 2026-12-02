@@ -106,3 +106,49 @@ S'afegeix l'atribut opcional `data_limit` (string, format YYYY-MM-DD) al model T
   - Atès que avui és 2026-12-10 i hi ha una tasca completada amb data límit 2026-12-09 i una tasca antiga sense data límit,
   - quan l'estudiant executa `list`,
   - aleshores es mostren les dues tasques sense cap indicador. 
+
+---
+
+## Increment 3 — Consultes i filtres de tasques
+
+### User Stories
+
+- US-08: Com a estudiant, vull consultar un resum de les meves tasques per conèixer el meu progrés acadèmic.
+- US-09: Com a estudiant, vull filtrar les tasques per assignatura per organitzar millor la feina.
+- US-10: Com a estudiant, vull cercar tasques per paraula clau del títol per trobar-les fàcilment.
+
+### Requisits funcionals
+
+- RF-12: El sistema tasks_app ha de proveir a l'estudiant la capacitat de consultar el nombre total de tasques, pendents, completades, caducades i urgents mitjançant el comandament `list --summary`.
+- RF-13: El sistema tasks_app ha de proveir a l'estudiant la capacitat de llistar les tasques d'una assignatura mitjançant el comandament `list --subject <assignatura>`.
+- RF-14: El sistema tasks_app ha de proveir a l'estudiant la capacitat de llistar les tasques que contenen una paraula clau al títol mitjançant el comandament `list --keyword <paraula>`.
+- RF-15: Si cap tasca compleix el filtre indicat, el sistema tasks_app ha de mostrar un missatge informatiu.
+- RF-16: El sistema tasks_app ha de realitzar les cerques sense distingir entre majúscules i minúscules.
+
+### Criteris d'acceptació i proves (Gherkin scenarios)
+
+- GS-11: Resum de tasques
+  Atès que el registre conté cinc tasques, tres pendents i dues completades,
+  i que una de les pendents està caducada i una altra és urgent,
+  quan l'estudiant executa `list --summary`,
+  aleshores el sistema mostra:
+  - Total: 5
+  - Pendents: 3
+  - Completades: 2
+  - Caducades: 1
+  - Urgents: 1
+
+- GS-12: Filtratge per assignatura
+  Atès que existeixen dues tasques de RS i una de SO,
+  quan l'estudiant executa `list --subject RS`,
+  aleshores el sistema mostra únicament les dues tasques de RS.
+
+- GS-13: Cerca per paraula clau
+  Atès que existeixen les tasques "Examen parcial" i "Pràctica 1",
+  quan l'estudiant executa `list --keyword examen`,
+  aleshores el sistema mostra únicament la tasca "Examen parcial".
+
+- GS-14: Filtre sense resultats
+  Atès que no existeix cap tasca de l'assignatura BD,
+  quan l'estudiant executa `list --subject BD`,
+  aleshores el sistema mostra un missatge indicant que no s'han trobat tasques.
