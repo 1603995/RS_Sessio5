@@ -1,4 +1,6 @@
-# SPECIFICATIONS.md — Sistema Tasks_app (v1.0)
+# SPECIFICATIONS.md — Sistema Tasks_app (v2.0)
+
+## Increment 1 — Creació i llistat de tasques
 
 ## 1. Visió General
 Tasks_app és una eina CLI lleugera per ajudar als estudiants a gestionar les seves tasques acadèmiques diàries.
@@ -27,7 +29,7 @@ classDiagram
 ## 5. Criteris d’acceptació i proves (Gherkin scenarios)
 - GS-01: Creació correcta d'una tasca
   Atès que la base de dades JSON no conté encara tasques
-  quan l’estudiant executa `python src/tasks_app.py add --title 'Pràctica 1' --subject 'RS'
+  quan l’estudiant executa `python src/tasks_app.py add --title 'Pràctica 1' --subject 'RS'`
   aleshores el sistema confirma `Tasca [ID: 1] creada amb èxit`
   i la tasca queda registrada al fitxer `data/tasks.json`.
 
@@ -45,3 +47,62 @@ classDiagram
   aleshores el sistema mostra per pantalla:
     "[1] Pràctica 1 (RS) - estat: pendent"
     "[2] Examen parcial (SO) - estat: pendent"
+
+---
+
+## Increment 2 — Gestió de tasques
+
+### 6. User Stories
+- US-03: Com a estudiant, vull assignar una data límit a una tasca per planificar els lliuraments.
+- US-04: Com a estudiant, vull modificar una tasca per corregir errors en les seves dades.
+- US-05: Com a estudiant, vull marcar una tasca com a completada per controlar el meu progrés.
+- US-06: Com a estudiant, vull identificar les tasques caducades per detectar retards.
+- US-07: Com a estudiant, vull identificar les tasques urgents per prioritzar els lliuraments.
+
+### 7. Model de Dades
+S'afegeix l'atribut opcional `data_limit` (string, format YYYY-MM-DD) al model Tasca. L'ID identifica la tasca i no es modifica.
+
+### 8. Requisits
+- RF-05: El sistema tasks_app ha de proveir a l'estudiant la capacitat d'assignar una data límit mitjançant el paràmetre `--due YYYY-MM-DD` del comandament `add` i mostrar-la en executar `list`.
+- RF-06: El sistema tasks_app ha de proveir a l'estudiant la capacitat de modificar el títol, l'assignatura, l'estat i la data límit d'una tasca mitjançant `edit --id <ID>` i els paràmetres `--title`, `--subject`, `--status` i `--due`, conservant els atributs no indicats.
+- RF-07: El sistema tasks_app ha de proveir a l'estudiant la capacitat de marcar una tasca com a completada mitjançant `complete --id <ID>`.
+- RF-08: Si una tasca pendent té una data límit anterior a la data actual, el sistema tasks_app ha de mostrar `[CADUCADA]` en llistar-la.
+- RF-09: Si una tasca pendent té una data límit entre avui i els sis dies següents, el sistema tasks_app ha de mostrar `[URGENT]` en llistar-la. Les tasques completades o sense data límit no han de mostrar cap dels dos indicadors.
+- RF-10: Si la data indicada no és vàlida, l'estat no és pendent o completada, o l'ID indicat no existeix, el sistema tasks_app ha de mostrar un error i no ha de modificar el registre.
+- RF-11: El sistema tasks_app ha de conservar els canvis al fitxer JSON local i permetre consultar les tasques de l'Increment 1 sense data límit.
+
+### 9. Criteris d'acceptació i proves (Gherkin scenarios)
+- GS-04 (RF-05): Creació amb data límit
+  - Atès que el registre està buit,
+  - quan l'estudiant executa `add --title "Pràctica 2" --subject RS --due 2027-01-15`,
+  - aleshores es desa la tasca pendent amb la data indicada i aquesta es mostra amb `list`.
+
+- GS-05 (RF-06, RF-11): Modificació d'una tasca
+  - Atès que existeix una tasca pendent amb ID 1,
+  - quan l'estudiant executa `edit --id 1 --title "Examen" --subject SO --due 2027-01-20 --status pendent`,
+  - aleshores es desen els atributs indicats i es conserva l'ID. Si només indica un atribut, la resta es conserva.
+
+- GS-06 (RF-07, RF-11): Compleció d'una tasca
+  - Atès que existeix una tasca pendent amb ID 1,
+  - quan l'estudiant executa `complete --id 1`,
+  - aleshores el seu estat passa a completada i es desa al JSON.
+
+- GS-07 (RF-08): Tasca caducada
+  - Atès que avui és 2026-12-10 i una tasca pendent té data límit 2026-12-09,
+  - quan l'estudiant executa `list`,
+  - aleshores la tasca apareix amb `[CADUCADA]` i sense `[URGENT]`.
+
+- GS-08 (RF-09): Tasques urgents
+  - Atès que avui és 2026-12-10 i hi ha tasques pendents amb dates límit 2026-12-10, 2026-12-16 i 2026-12-17,
+  - quan l'estudiant executa `list`,
+  - aleshores només les dues primeres mostren `[URGENT]`.
+
+- GS-09 (RF-10): Dades incorrectes
+  - Atès que existeix una tasca amb ID 1 i no existeix l'ID 99,
+  - quan l'estudiant intenta crear o editar una tasca amb data 2027-02-30, editar amb un estat invàlid o editar o completar l'ID 99,
+  - aleshores cada operació mostra un error i el registre es manté intacte.
+
+- GS-10 (RF-09, RF-11): Tasques sense indicadors
+  - Atès que avui és 2026-12-10 i hi ha una tasca completada amb data límit 2026-12-09 i una tasca antiga sense data límit,
+  - quan l'estudiant executa `list`,
+  - aleshores es mostren les dues tasques sense cap indicador. 

@@ -4,11 +4,12 @@
 - Llenguatge: Python 3.11+
 - Interfície: Línia de comandes (CLI) amb mòdul `argparse` o `cmd`  
 - Manteniment de Dades: Fitxer JSON local (`data/tasks.json`)
+- Gestió de dates: mòdul `datetime` de Python.
 
 ## Comandes de Desenvolupament
 - Executar aplicació: `python3 src/tasks_app.py`
 - Executar tots els tests: `python3 -m pytest test`
-- Executar test únic: `python3 -m pytest test/test_task.py`
+- Executar test únic: `python3 -m pytest test/test_tasks_app.py`
 
 ## Convencions de Codi
 - Estil: PEP8.
@@ -24,5 +25,7 @@
 
 ## Restriccions de Desenvolupament
 - No instal·lis llibreries externes no autoritzades.
-- No modifiquis fitxers de configuració fora de `src/` i `test/`
-
+- Modifica només els fitxers de codi i proves necessaris i l’estat de `TASKS.md`.
+- Mantingues la compatibilitat amb les dades i proves dels increments anteriors.
+- Utilitza dates controlades en les proves de caducitat i urgència.
+- No modifiquis `SPECIFICATIONS.md` ni facis commits sense autorització.

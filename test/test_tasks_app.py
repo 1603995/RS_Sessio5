@@ -92,3 +92,59 @@ def test_gs03_llistat_amb_registres(aplicacio):
         "[1] Pràctica 1 (RS) - estat: pendent\n"
         "[2] Examen parcial (SO) - estat: pendent\n"
     )
+
+
+def test_gs04_creacio_amb_data_limit(aplicacio):
+    resultat = executar(
+        aplicacio,
+        "add",
+        "--title",
+        "Pràctica 2",
+        "--subject",
+        "RS",
+        "--due",
+        "2027-01-15",
+    )
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    assert resultat.stdout == "Tasca [ID: 1] creada amb èxit\n"
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == [
+        {
+            "id": 1,
+            "títol": "Pràctica 2",
+            "assignatura": "RS",
+            "estat": "pendent",
+            "data_limit": "2027-01-15",
+        }
+    ]
+
+    llistat = executar(aplicacio, "list")
+    assert llistat.returncode == 0
+    assert llistat.stderr == ""
+    assert llistat.stdout == "[1] Pràctica 2 (RS) - estat: pendent - data límit: 2027-01-15\n"
+
+
+def test_gs09_add_data_incorrecta(aplicacio):
+    resultat = executar(
+        aplicacio,
+        "add",
+        "--title",
+        "Pràctica 3",
+        "--subject",
+        "RS",
+        "--due",
+        "2027-02-30",
+    )
+
+    assert resultat.returncode == 1
+    assert "Error" in resultat.stderr
+    assert resultat.stdout == ""
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    if fitxer.exists():
+        assert json.loads(fitxer.read_text(encoding="utf-8")) == []
+    else:
+        assert not fitxer.exists()

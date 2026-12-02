@@ -4,7 +4,9 @@ import json
 class Task:
     ESTAT_PENDENT = "pendent"
 
-    def __init__(self, id, titol=None, assignatura=None, estat=None, **kwargs):
+    def __init__(
+        self, id, titol=None, assignatura=None, estat=None, data_limit=None, **kwargs
+    ):
         self.id = int(id)
         self.titol = titol if titol is not None else kwargs.get("title", "")
         self.assignatura = (
@@ -12,6 +14,11 @@ class Task:
         )
         self.estat = (
             estat if estat is not None else kwargs.get("status", self.ESTAT_PENDENT)
+        )
+        self.data_limit = (
+            data_limit
+            if data_limit is not None
+            else kwargs.get("data_limit", kwargs.get("due"))
         )
 
     @property
@@ -26,13 +33,20 @@ class Task:
     def status(self):
         return self.estat
 
+    @property
+    def due(self):
+        return self.data_limit
+
     def to_dict(self):
-        return {
+        dades = {
             "id": self.id,
             "títol": self.titol,
             "assignatura": self.assignatura,
             "estat": self.estat,
         }
+        if self.data_limit:
+            dades["data_limit"] = self.data_limit
+        return dades
 
     @classmethod
     def from_dict(cls, dades):
@@ -41,6 +55,7 @@ class Task:
             titol=dades.get("títol", dades.get("title", "")),
             assignatura=dades.get("assignatura", dades.get("subject", "")),
             estat=dades.get("estat", dades.get("status", cls.ESTAT_PENDENT)),
+            data_limit=dades.get("data_limit", dades.get("due")),
         )
 
     def to_json(self):
@@ -53,12 +68,16 @@ class Task:
         return cls.from_dict(json.loads(cadena))
 
     def __str__(self):
-        return f"[{self.id}] {self.titol} ({self.assignatura}) - estat: {self.estat}"
+        text = f"[{self.id}] {self.titol} ({self.assignatura}) - estat: {self.estat}"
+        if self.data_limit:
+            text += f" - data límit: {self.data_limit}"
+        return text
 
     def __repr__(self):
         return (
             f"Task(id={self.id!r}, titol={self.titol!r}, "
-            f"assignatura={self.assignatura!r}, estat={self.estat!r})"
+            f"assignatura={self.assignatura!r}, estat={self.estat!r}, "
+            f"data_limit={self.data_limit!r})"
         )
 
 
