@@ -3,6 +3,7 @@ import json
 
 class Task:
     ESTAT_PENDENT = "pendent"
+    ESTAT_COMPLETADA = "completada"
 
     def __init__(
         self, id, titol=None, assignatura=None, estat=None, data_limit=None, **kwargs

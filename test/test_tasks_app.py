@@ -148,3 +148,129 @@ def test_gs09_add_data_incorrecta(aplicacio):
         assert json.loads(fitxer.read_text(encoding="utf-8")) == []
     else:
         assert not fitxer.exists()
+
+
+def crear_tasca_pendent(aplicacio):
+    directori_dades = aplicacio / "data"
+    directori_dades.mkdir(exist_ok=True)
+    tasques = [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+        }
+    ]
+    (directori_dades / "tasks.json").write_text(
+        json.dumps(tasques, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
+def test_gs05_modificacio_tasca(aplicacio):
+    crear_tasca_pendent(aplicacio)
+
+    resultat = executar(
+        aplicacio,
+        "edit",
+        "--id",
+        "1",
+        "--title",
+        "Examen",
+        "--subject",
+        "SO",
+        "--due",
+        "2027-01-20",
+        "--status",
+        "pendent",
+    )
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == [
+        {
+            "id": 1,
+            "títol": "Examen",
+            "assignatura": "SO",
+            "estat": "pendent",
+            "data_limit": "2027-01-20",
+        }
+    ]
+
+
+def test_gs05_modificacio_un_sol_atribut_conserva_la_resta(aplicacio):
+    crear_tasca_pendent(aplicacio)
+
+    resultat = executar(aplicacio, "edit", "--id", "1", "--title", "Examen")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == [
+        {
+            "id": 1,
+            "títol": "Examen",
+            "assignatura": "RS",
+            "estat": "pendent",
+        }
+    ]
+
+
+def test_gs09_edit_data_incorrecta(aplicacio):
+    crear_tasca_pendent(aplicacio)
+
+    resultat = executar(aplicacio, "edit", "--id", "1", "--due", "2027-02-30")
+
+    assert resultat.returncode == 1
+    assert "Error" in resultat.stderr
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+        }
+    ]
+
+
+def test_gs09_edit_estat_invalid(aplicacio):
+    crear_tasca_pendent(aplicacio)
+
+    resultat = executar(aplicacio, "edit", "--id", "1", "--status", "invalid")
+
+    assert resultat.returncode == 1
+    assert "Error" in resultat.stderr
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+        }
+    ]
+
+
+def test_gs09_edit_id_inexistent(aplicacio):
+    crear_tasca_pendent(aplicacio)
+
+    resultat = executar(aplicacio, "edit", "--id", "99", "--title", "Altra")
+
+    assert resultat.returncode == 1
+    assert "Error" in resultat.stderr
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+        }
+    ]
