@@ -131,16 +131,25 @@ def mostrar_resum(ruta):
     print(f"Urgents: {urgents}")
 
 
-def llistar_tasques(ruta, resum=False):
+def llistar_tasques(ruta, resum=False, assignatura=None):
     if resum:
         mostrar_resum(ruta)
         return
-    tasques = carregar_tasques(ruta)
-    if not tasques:
+    tasques = [Task.from_dict(dades) for dades in carregar_tasques(ruta)]
+    if assignatura is not None:
+        tasques = [
+            tasca
+            for tasca in tasques
+            if tasca.assignatura.lower() == assignatura.lower()
+        ]
+        if not tasques:
+            print(f"No s'han trobat tasques per a l'assignatura '{assignatura}'.")
+            return
+    elif not tasques:
         print("Registre de tasques buit.")
         return
-    for dades in tasques:
-        print(Task.from_dict(dades))
+    for tasca in tasques:
+        print(tasca)
 
 
 def construir_parser():
@@ -168,6 +177,9 @@ def construir_parser():
     parser_list.add_argument(
         "--summary", action="store_true", help="Mostra un resum de les tasques."
     )
+    parser_list.add_argument(
+        "--subject", help="Filtra les tasques per assignatura."
+    )
     return parser
 
 
@@ -189,7 +201,11 @@ def main(argv=None):
         elif arguments.comanda == "complete":
             completar_tasca(arguments.id, ruta)
         elif arguments.comanda == "list":
-            llistar_tasques(ruta, resum=arguments.summary)
+            llistar_tasques(
+                ruta,
+                resum=arguments.summary,
+                assignatura=arguments.subject,
+            )
     except ValueError as error:
         print(error, file=sys.stderr)
         return 1
