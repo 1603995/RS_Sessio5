@@ -117,13 +117,48 @@ def completar_tasca(id_tasca, ruta):
     print(f"Tasca [ID: {tasca.id}] completada amb èxit")
 
 
-def llistar_tasques(ruta):
-    tasques = carregar_tasques(ruta)
+def mostrar_resum(ruta):
+    tasques = [Task.from_dict(dades) for dades in carregar_tasques(ruta)]
+    total = len(tasques)
+    pendents = sum(1 for tasca in tasques if tasca.estat == Task.ESTAT_PENDENT)
+    completades = sum(1 for tasca in tasques if tasca.estat == Task.ESTAT_COMPLETADA)
+    caducades = sum(1 for tasca in tasques if tasca.es_caducada())
+    urgents = sum(1 for tasca in tasques if tasca.es_urgent())
+    print(f"Total: {total}")
+    print(f"Pendents: {pendents}")
+    print(f"Completades: {completades}")
+    print(f"Caducades: {caducades}")
+    print(f"Urgents: {urgents}")
+
+
+def llistar_tasques(ruta, resum=False, assignatura=None, paraula_clau=None):
+    if resum:
+        mostrar_resum(ruta)
+        return
+    tasques = [Task.from_dict(dades) for dades in carregar_tasques(ruta)]
+    if assignatura is not None:
+        tasques = [
+            tasca
+            for tasca in tasques
+            if tasca.assignatura.lower() == assignatura.lower()
+        ]
+    if paraula_clau is not None:
+        tasques = [
+            tasca
+            for tasca in tasques
+            if paraula_clau.lower() in tasca.titol.lower()
+        ]
     if not tasques:
+        if paraula_clau is not None:
+            print(f"No s'han trobat tasques amb la paraula clau '{paraula_clau}'.")
+            return
+        if assignatura is not None:
+            print(f"No s'han trobat tasques per a l'assignatura '{assignatura}'.")
+            return
         print("Registre de tasques buit.")
         return
-    for dades in tasques:
-        print(Task.from_dict(dades))
+    for tasca in tasques:
+        print(tasca)
 
 
 def construir_parser():
@@ -147,7 +182,16 @@ def construir_parser():
     )
     parser_complete.add_argument("--id", type=int, required=True, help="ID de la tasca.")
 
-    subparsers.add_parser("list", help="Mostra totes les tasques.")
+    parser_list = subparsers.add_parser("list", help="Mostra totes les tasques.")
+    parser_list.add_argument(
+        "--summary", action="store_true", help="Mostra un resum de les tasques."
+    )
+    parser_list.add_argument(
+        "--subject", help="Filtra les tasques per assignatura."
+    )
+    parser_list.add_argument(
+        "--keyword", help="Cerca tasques per paraula clau del títol."
+    )
     return parser
 
 
@@ -169,7 +213,12 @@ def main(argv=None):
         elif arguments.comanda == "complete":
             completar_tasca(arguments.id, ruta)
         elif arguments.comanda == "list":
-            llistar_tasques(ruta)
+            llistar_tasques(
+                ruta,
+                resum=arguments.summary,
+                assignatura=arguments.subject,
+                paraula_clau=arguments.keyword,
+            )
     except ValueError as error:
         print(error, file=sys.stderr)
         return 1

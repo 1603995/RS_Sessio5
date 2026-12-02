@@ -27,3 +27,15 @@ Objectiu: Gestionar dates límit, modificar i completar tasques i identificar le
 - [x] Tasca 2.5: Ampliar `list` per mostrar la data límit i l'indicador `[CADUCADA]`. (RF-05, RF-08, GS-04, GS-07)
 - [x] Tasca 2.6: Incorporar l'indicador `[URGENT]` i excloure les tasques completades o sense data límit dels indicadors. (RF-09, GS-08, GS-10)
 - [x] Tasca 2.7: Completar les proves dels escenaris GS-04 a GS-10 i verificar tots els tests amb `python3 -m pytest test`.
+
+## Increment 3: Consultes i filtres de tasques
+
+Objectiu: Facilitar la consulta de tasques mitjançant resums, filtres i cerques.
+
+### Tasques d'Execució
+
+- [x] Tasca 3.1: Implementar el resum de tasques mitjançant `list --summary`. (RF-12, GS-11)
+- [x] Tasca 3.2: Implementar el filtre per assignatura mitjançant `list --subject`. (RF-13, RF-15, RF-16, GS-12, GS-14)
+- [x] Tasca 3.3: Implementar la cerca per paraula clau mitjançant `list --keyword`. (RF-14, RF-15, RF-16, GS-13)
+- [x] Tasca 3.4: Implementar les proves dels escenaris GS-11 a GS-14 i verificar tots els tests amb `python3 -m pytest test`.
+- [x] Tasca 3.5: Validar el funcionament de tots els increments i comprovar que es compleixen els requisits de SPECIFICATIONS.md.
