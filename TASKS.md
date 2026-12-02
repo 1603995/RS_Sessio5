@@ -38,4 +38,4 @@ Objectiu: Facilitar la consulta de tasques mitjançant resums, filtres i cerques
 - [x] Tasca 3.2: Implementar el filtre per assignatura mitjançant `list --subject`. (RF-13, RF-15, RF-16, GS-12, GS-14)
 - [x] Tasca 3.3: Implementar la cerca per paraula clau mitjançant `list --keyword`. (RF-14, RF-15, RF-16, GS-13)
 - [x] Tasca 3.4: Implementar les proves dels escenaris GS-11 a GS-14 i verificar tots els tests amb `python3 -m pytest test`.
-- [ ] Tasca 3.5: Validar el funcionament de tots els increments i comprovar que es compleixen els requisits de SPECIFICATIONS.md.
+- [x] Tasca 3.5: Validar el funcionament de tots els increments i comprovar que es compleixen els requisits de SPECIFICATIONS.md.
