@@ -1,4 +1,5 @@
 import json
+from datetime import date, datetime
 
 
 class Task:
@@ -68,10 +69,22 @@ class Task:
             return cls.from_dict(cadena)
         return cls.from_dict(json.loads(cadena))
 
+    def es_caducada(self, avui=None):
+        if self.estat != self.ESTAT_PENDENT or not self.data_limit:
+            return False
+        avui = avui or date.today()
+        try:
+            data = datetime.strptime(self.data_limit, "%Y-%m-%d").date()
+        except (TypeError, ValueError):
+            return False
+        return data < avui
+
     def __str__(self):
         text = f"[{self.id}] {self.titol} ({self.assignatura}) - estat: {self.estat}"
         if self.data_limit:
             text += f" - data límit: {self.data_limit}"
+        if self.es_caducada():
+            text += " [CADUCADA]"
         return text
 
     def __repr__(self):

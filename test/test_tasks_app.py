@@ -2,6 +2,7 @@ import json
 import shutil
 import subprocess
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -312,3 +313,33 @@ def test_gs09_complete_id_inexistent(aplicacio):
             "estat": "pendent",
         }
     ]
+
+
+def test_gs07_tasca_caducada(aplicacio):
+    directori_dades = aplicacio / "data"
+    directori_dades.mkdir()
+    ahir = (date.today() - timedelta(days=1)).isoformat()
+    (directori_dades / "tasks.json").write_text(
+        json.dumps(
+            [
+                {
+                    "id": 1,
+                    "títol": "Pràctica 1",
+                    "assignatura": "RS",
+                    "estat": "pendent",
+                    "data_limit": ahir,
+                }
+            ],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    resultat = executar(aplicacio, "list")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    assert f"data límit: {ahir}" in resultat.stdout
+    assert "[CADUCADA]" in resultat.stdout
+    assert "[URGENT]" not in resultat.stdout
