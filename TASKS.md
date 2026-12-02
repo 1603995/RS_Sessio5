@@ -34,7 +34,7 @@ Objectiu: Facilitar la consulta de tasques mitjançant resums, filtres i cerques
 
 ### Tasques d'Execució
 
-- [ ] Tasca 3.1: Implementar el resum de tasques mitjançant `list --summary`. (RF-12, GS-11)
+- [x] Tasca 3.1: Implementar el resum de tasques mitjançant `list --summary`. (RF-12, GS-11)
 - [ ] Tasca 3.2: Implementar el filtre per assignatura mitjançant `list --subject`. (RF-13, RF-15, RF-16, GS-12, GS-14)
 - [ ] Tasca 3.3: Implementar la cerca per paraula clau mitjançant `list --keyword`. (RF-14, RF-15, RF-16, GS-13)
 - [ ] Tasca 3.4: Implementar les proves dels escenaris GS-11 a GS-14 i verificar tots els tests amb `python3 -m pytest test`.
