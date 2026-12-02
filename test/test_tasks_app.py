@@ -463,3 +463,175 @@ def test_gs10_sense_indicadors(aplicacio):
     assert resultat.stderr == ""
     assert "[CADUCADA]" not in resultat.stdout
     assert "[URGENT]" not in resultat.stdout
+
+
+def escriure_tasques(aplicacio, tasques):
+    directori_dades = aplicacio / "data"
+    directori_dades.mkdir(exist_ok=True)
+    (directori_dades / "tasks.json").write_text(
+        json.dumps(tasques, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
+def test_gs11_resum_de_tasques(aplicacio):
+    avui = date.today()
+    escriure_tasques(
+        aplicacio,
+        [
+            {
+                "id": 1,
+                "títol": "Caducada",
+                "assignatura": "RS",
+                "estat": "pendent",
+                "data_limit": (avui - timedelta(days=1)).isoformat(),
+            },
+            {
+                "id": 2,
+                "títol": "Urgent",
+                "assignatura": "RS",
+                "estat": "pendent",
+                "data_limit": avui.isoformat(),
+            },
+            {
+                "id": 3,
+                "títol": "Pendent",
+                "assignatura": "SO",
+                "estat": "pendent",
+            },
+            {
+                "id": 4,
+                "títol": "Completada",
+                "assignatura": "SO",
+                "estat": "completada",
+            },
+            {
+                "id": 5,
+                "títol": "Completada antiga",
+                "assignatura": "BD",
+                "estat": "completada",
+                "data_limit": (avui - timedelta(days=5)).isoformat(),
+            },
+        ],
+    )
+
+    resultat = executar(aplicacio, "list", "--summary")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    assert resultat.stdout == (
+        "Total: 5\n"
+        "Pendents: 3\n"
+        "Completades: 2\n"
+        "Caducades: 1\n"
+        "Urgents: 1\n"
+    )
+
+
+def test_gs12_filtratge_per_assignatura(aplicacio):
+    escriure_tasques(
+        aplicacio,
+        [
+            {
+                "id": 1,
+                "títol": "Pràctica 1",
+                "assignatura": "RS",
+                "estat": "pendent",
+            },
+            {
+                "id": 2,
+                "títol": "Pràctica 2",
+                "assignatura": "RS",
+                "estat": "pendent",
+            },
+            {
+                "id": 3,
+                "títol": "Examen parcial",
+                "assignatura": "SO",
+                "estat": "pendent",
+            },
+        ],
+    )
+
+    resultat = executar(aplicacio, "list", "--subject", "RS")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    assert resultat.stdout == (
+        "[1] Pràctica 1 (RS) - estat: pendent\n"
+        "[2] Pràctica 2 (RS) - estat: pendent\n"
+    )
+
+
+def test_gs13_cerca_per_paraula_clau(aplicacio):
+    escriure_tasques(
+        aplicacio,
+        [
+            {
+                "id": 1,
+                "títol": "Examen parcial",
+                "assignatura": "SO",
+                "estat": "pendent",
+            },
+            {
+                "id": 2,
+                "títol": "Pràctica 1",
+                "assignatura": "RS",
+                "estat": "pendent",
+            },
+        ],
+    )
+
+    resultat = executar(aplicacio, "list", "--keyword", "examen")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    assert resultat.stdout == "[1] Examen parcial (SO) - estat: pendent\n"
+
+
+def test_gs14_filtre_sense_resultats(aplicacio):
+    escriure_tasques(
+        aplicacio,
+        [
+            {
+                "id": 1,
+                "títol": "Pràctica 1",
+                "assignatura": "RS",
+                "estat": "pendent",
+            }
+        ],
+    )
+
+    resultat = executar(aplicacio, "list", "--subject", "BD")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    assert resultat.stdout == "No s'han trobat tasques per a l'assignatura 'BD'.\n"
+
+
+def test_rf16_cerques_sense_distingir_majuscules(aplicacio):
+    escriure_tasques(
+        aplicacio,
+        [
+            {
+                "id": 1,
+                "títol": "Pràctica 1",
+                "assignatura": "RS",
+                "estat": "pendent",
+            },
+            {
+                "id": 2,
+                "títol": "Examen parcial",
+                "assignatura": "SO",
+                "estat": "pendent",
+            },
+        ],
+    )
+
+    per_assignatura = executar(aplicacio, "list", "--subject", "rs")
+    assert per_assignatura.returncode == 0
+    assert per_assignatura.stdout == "[1] Pràctica 1 (RS) - estat: pendent\n"
+
+    per_paraula = executar(aplicacio, "list", "--keyword", "EXAMEN")
+    assert per_paraula.returncode == 0
+    assert per_paraula.stdout == "[2] Examen parcial (SO) - estat: pendent\n"
