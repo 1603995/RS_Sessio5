@@ -296,6 +296,44 @@ def test_gs06_complecio_tasca(aplicacio):
     ]
 
 
+def test_gs06_complecio_conserva_data_limit(aplicacio):
+    directori_dades = aplicacio / "data"
+    directori_dades.mkdir()
+    data_limit = (date.today() + timedelta(days=3)).isoformat()
+    (directori_dades / "tasks.json").write_text(
+        json.dumps(
+            [
+                {
+                    "id": 1,
+                    "títol": "Pràctica 1",
+                    "assignatura": "RS",
+                    "estat": "pendent",
+                    "data_limit": data_limit,
+                }
+            ],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    resultat = executar(aplicacio, "complete", "--id", "1")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "completada",
+            "data_limit": data_limit,
+        }
+    ]
+
+
 def test_gs09_complete_id_inexistent(aplicacio):
     crear_tasca_pendent(aplicacio)
 
@@ -391,6 +429,7 @@ def test_gs10_sense_indicadors(aplicacio):
     directori_dades = aplicacio / "data"
     directori_dades.mkdir()
     ahir = (date.today() - timedelta(days=1)).isoformat()
+    avui = date.today().isoformat()
     tasques = [
         {
             "id": 1,
@@ -404,6 +443,13 @@ def test_gs10_sense_indicadors(aplicacio):
             "títol": "Antiga sense data",
             "assignatura": "SO",
             "estat": "pendent",
+        },
+        {
+            "id": 3,
+            "títol": "Completada dins del termini",
+            "assignatura": "SO",
+            "estat": "completada",
+            "data_limit": avui,
         },
     ]
     (directori_dades / "tasks.json").write_text(
