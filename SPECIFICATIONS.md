@@ -1,4 +1,4 @@
-# SPECIFICATIONS.md — Sistema Tasks_app (v2.0)
+# SPECIFICATIONS.md — Sistema Tasks_app (v3.0)
 
 ## Increment 1 — Creació i llistat de tasques
 
