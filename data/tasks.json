@@ -1,1 +1,36 @@
-[]
+[
+  {
+    "id": 1,
+    "títol": "Pràctica RS",
+    "assignatura": "RS",
+    "estat": "pendent",
+    "data_limit": "2026-12-05"
+  },
+  {
+    "id": 2,
+    "títol": "Examen parcial",
+    "assignatura": "SO",
+    "estat": "pendent",
+    "data_limit": "2026-12-01"
+  },
+  {
+    "id": 3,
+    "títol": "Projecte final",
+    "assignatura": "RS",
+    "estat": "pendent",
+    "data_limit": "2026-12-20"
+  },
+  {
+    "id": 4,
+    "títol": "Exercicis tema 3",
+    "assignatura": "BD",
+    "estat": "pendent"
+  },
+  {
+    "id": 5,
+    "títol": "Pràctica SQL",
+    "assignatura": "BD",
+    "estat": "completada",
+    "data_limit": "2026-12-04"
+  }
+]
