@@ -131,7 +131,7 @@ def mostrar_resum(ruta):
     print(f"Urgents: {urgents}")
 
 
-def llistar_tasques(ruta, resum=False, assignatura=None):
+def llistar_tasques(ruta, resum=False, assignatura=None, paraula_clau=None):
     if resum:
         mostrar_resum(ruta)
         return
@@ -142,10 +142,19 @@ def llistar_tasques(ruta, resum=False, assignatura=None):
             for tasca in tasques
             if tasca.assignatura.lower() == assignatura.lower()
         ]
-        if not tasques:
+    if paraula_clau is not None:
+        tasques = [
+            tasca
+            for tasca in tasques
+            if paraula_clau.lower() in tasca.titol.lower()
+        ]
+    if not tasques:
+        if paraula_clau is not None:
+            print(f"No s'han trobat tasques amb la paraula clau '{paraula_clau}'.")
+            return
+        if assignatura is not None:
             print(f"No s'han trobat tasques per a l'assignatura '{assignatura}'.")
             return
-    elif not tasques:
         print("Registre de tasques buit.")
         return
     for tasca in tasques:
@@ -180,6 +189,9 @@ def construir_parser():
     parser_list.add_argument(
         "--subject", help="Filtra les tasques per assignatura."
     )
+    parser_list.add_argument(
+        "--keyword", help="Cerca tasques per paraula clau del títol."
+    )
     return parser
 
 
@@ -205,6 +217,7 @@ def main(argv=None):
                 ruta,
                 resum=arguments.summary,
                 assignatura=arguments.subject,
+                paraula_clau=arguments.keyword,
             )
     except ValueError as error:
         print(error, file=sys.stderr)
