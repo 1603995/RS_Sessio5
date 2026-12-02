@@ -343,3 +343,77 @@ def test_gs07_tasca_caducada(aplicacio):
     assert f"data límit: {ahir}" in resultat.stdout
     assert "[CADUCADA]" in resultat.stdout
     assert "[URGENT]" not in resultat.stdout
+
+
+def test_gs08_tasques_urgents(aplicacio):
+    directori_dades = aplicacio / "data"
+    directori_dades.mkdir()
+    avui = date.today()
+    tasques = [
+        {
+            "id": 1,
+            "títol": "Avui",
+            "assignatura": "RS",
+            "estat": "pendent",
+            "data_limit": avui.isoformat(),
+        },
+        {
+            "id": 2,
+            "títol": "Dins de sis",
+            "assignatura": "RS",
+            "estat": "pendent",
+            "data_limit": (avui + timedelta(days=6)).isoformat(),
+        },
+        {
+            "id": 3,
+            "títol": "Dins de set",
+            "assignatura": "RS",
+            "estat": "pendent",
+            "data_limit": (avui + timedelta(days=7)).isoformat(),
+        },
+    ]
+    (directori_dades / "tasks.json").write_text(
+        json.dumps(tasques, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    resultat = executar(aplicacio, "list")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    linies = resultat.stdout.strip().splitlines()
+    assert "[URGENT]" in linies[0]
+    assert "[URGENT]" in linies[1]
+    assert "[URGENT]" not in linies[2]
+
+
+def test_gs10_sense_indicadors(aplicacio):
+    directori_dades = aplicacio / "data"
+    directori_dades.mkdir()
+    ahir = (date.today() - timedelta(days=1)).isoformat()
+    tasques = [
+        {
+            "id": 1,
+            "títol": "Completada",
+            "assignatura": "RS",
+            "estat": "completada",
+            "data_limit": ahir,
+        },
+        {
+            "id": 2,
+            "títol": "Antiga sense data",
+            "assignatura": "SO",
+            "estat": "pendent",
+        },
+    ]
+    (directori_dades / "tasks.json").write_text(
+        json.dumps(tasques, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    resultat = executar(aplicacio, "list")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+    assert "[CADUCADA]" not in resultat.stdout
+    assert "[URGENT]" not in resultat.stdout

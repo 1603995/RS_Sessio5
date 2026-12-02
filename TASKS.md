@@ -25,5 +25,5 @@ Objectiu: Gestionar dates límit, modificar i completar tasques i identificar le
 - [x] Tasca 2.3: Implementar `edit --id` amb validació dels atributs i persistència dels canvis. (RF-06, RF-10, RF-11, GS-05, GS-09)
 - [x] Tasca 2.4: Implementar `complete --id` amb validació de l'identificador i persistència. (RF-07, RF-10, RF-11, GS-06, GS-09)
 - [x] Tasca 2.5: Ampliar `list` per mostrar la data límit i l'indicador `[CADUCADA]`. (RF-05, RF-08, GS-04, GS-07)
-- [ ] Tasca 2.6: Incorporar l'indicador `[URGENT]` i excloure les tasques completades o sense data límit dels indicadors. (RF-09, GS-08, GS-10)
+- [x] Tasca 2.6: Incorporar l'indicador `[URGENT]` i excloure les tasques completades o sense data límit dels indicadors. (RF-09, GS-08, GS-10)
 - [ ] Tasca 2.7: Completar les proves dels escenaris GS-04 a GS-10 i verificar tots els tests amb `python3 -m pytest test`.
