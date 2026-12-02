@@ -274,3 +274,41 @@ def test_gs09_edit_id_inexistent(aplicacio):
             "estat": "pendent",
         }
     ]
+
+
+def test_gs06_complecio_tasca(aplicacio):
+    crear_tasca_pendent(aplicacio)
+
+    resultat = executar(aplicacio, "complete", "--id", "1")
+
+    assert resultat.returncode == 0
+    assert resultat.stderr == ""
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "completada",
+        }
+    ]
+
+
+def test_gs09_complete_id_inexistent(aplicacio):
+    crear_tasca_pendent(aplicacio)
+
+    resultat = executar(aplicacio, "complete", "--id", "99")
+
+    assert resultat.returncode == 1
+    assert "Error" in resultat.stderr
+
+    fitxer = aplicacio / "data" / "tasks.json"
+    assert json.loads(fitxer.read_text(encoding="utf-8")) == [
+        {
+            "id": 1,
+            "títol": "Pràctica 1",
+            "assignatura": "RS",
+            "estat": "pendent",
+        }
+    ]
