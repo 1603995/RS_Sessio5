@@ -105,4 +105,4 @@ S'afegeix l'atribut opcional `data_limit` (string, format YYYY-MM-DD) al model T
 - GS-10 (RF-09, RF-11): Tasques sense indicadors
   - Atès que avui és 2026-12-10 i hi ha una tasca completada amb data límit 2026-12-09 i una tasca antiga sense data límit,
   - quan l'estudiant executa `list`,
-  - aleshores es mostren les dues tasques sense cap indicador.
+  - aleshores es mostren les dues tasques sense cap indicador. 
